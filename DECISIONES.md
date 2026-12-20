@@ -147,6 +147,63 @@ Inicio: 2026-12-19 08:45 (-05:00) · Fin de la Parte 1: 2026-12-19 21:17 (-05:00
 - **Consecuencias y trade-offs:** la medición es en un solo equipo, con k6, la API y PostgreSQL compitiendo por la CPU; no reemplaza una prueba en un entorno productivo. No medí el POST, porque cada apertura consume saldo real y requiere preparar datos aislados.
 - **Dónde se ve:** `perf/get-cdts.js`, README.
 
+### D-19 La oferta publica el porcentaje de retención
+- **Tema:** diseño
+- **Contexto:** Antes de enviar, el formulario debe mostrar intereses, retención y neto, y todo tiene que coincidir peso a peso con el servidor. El contrato 4.2 no incluía el porcentaje de retención.
+- **Alternativas consideradas:** quemar el 7 % en el cliente (es el error del incidente: tablas de negocio en el navegador); un tercer endpoint de simulación (el enunciado pide dos, y suma un viaje de red por cada cambio en el formulario); agregar `porcentajeRetencion` a `oferta`.
+- **Decisión:** campo aditivo `oferta.porcentajeRetencion` en el GET. Es compatible hacia atrás.
+- **Por qué:** el servidor sigue siendo la única fuente de verdad de las reglas, y el cliente calcula sin red con los mismos datos.
+- **Dónde se ve:** `ConsultaResponse`, `ConsultarCdtsService`, `cdt-web/src/app/cdts/dominio/liquidacion.ts`.
+
+### D-20 Angular 22 standalone, signals y zoneless, organizado por funcionalidad
+- **Tema:** stack / arquitectura
+- **Contexto:** El enunciado pide Angular 17+. La pantalla es pequeña y privada.
+- **Alternativas consideradas:** NgModules y Zone.js (enfoque anterior); standalone con signals y detección de cambios sin Zone.js (es el valor por defecto en Angular 22).
+- **Decisión:** componentes standalone, estado en signals, formularios reactivos (estables; los Signal Forms todavía son experimentales) y sin SSR (no aporta en una pantalla privada). Las carpetas se organizan por funcionalidad (`cdts/`), con `data` (HTTP y contrato), `dominio` (liquidación pura), `ui` (formato y mensajes) y los componentes.
+- **Consecuencias y trade-offs:** `MisCdts` es el contenedor que carga y refresca los datos; `AbrirCdt` maneja su propio envío porque necesita mapear los errores del servidor a sus campos.
+- **Dónde se ve:** `cdt-web/src/app/cdts`.
+
+### D-21 Validación coherente en ambas capas
+- **Tema:** diseño
+- **Contexto:** "Valida las mismas reglas que el servidor y muestra junto a cada campo los errores del servidor."
+- **Decisión:** el cliente valida cuenta obligatoria y habilitada, monto entero positivo (texto con `inputmode="numeric"`, sin puntos ni decimales, para no truncar como lo hace `type=number`), mínimo de la oferta, saldo de la cuenta elegida y plazo ofrecido. Los errores del servidor llegan con el mismo nombre de campo (`cuentaId`, `monto`, `plazoDias`) y se muestran junto al campo. Se guardan aparte de los validadores, porque Angular revalida al volver a renderizar y los borraría, y se limpian cuando el usuario edita el campo.
+- **Por qué:** el cliente da respuesta inmediata y el servidor sigue siendo la autoridad (saldo real, tasa vigente).
+- **Dónde se ve:** `abrir-cdt.ts`, `ui/mensajes.ts`, `abrir-cdt.spec.ts`.
+
+### D-22 Confirmación explícita en dos pasos y manejo de `TASA_ACTUALIZADA`
+- **Tema:** diseño
+- **Contexto:** "Solo envía con la confirmación explícita del cliente." El incidente muestra reintentos que duplicaron operaciones.
+- **Alternativas consideradas:** casilla "Acepto" en el mismo formulario (fácil de marcar sin leer); un paso de revisión con un botón "Confirmar y abrir CDT".
+- **Decisión:** "Revisar condiciones" muestra la liquidación completa y solo el botón de confirmación envía. El botón se desactiva mientras se envía, para evitar el doble envío. Con 409 se recalcula con `tasaVigente` y se pide una nueva confirmación, sin reintentar solo. Si falla la red, no se reintenta: se recargan los datos para que el cliente vea si el CDT quedó abierto.
+- **Consecuencias y trade-offs:** sin `Idempotency-Key` en el servidor, un reintento manual después de un corte de red todavía podría duplicar; queda documentado.
+- **Dónde se ve:** `abrir-cdt.ts`, `abrir-cdt.spec.ts`.
+
+### D-23 Accesibilidad WCAG 2.2 AA y revisión automática con axe-core
+- **Tema:** diseño / pruebas
+- **Contexto:** WCAG 2.2 AA, Chrome/Edge/Firefox, desde 360 px, y una revisión automática de accesibilidad.
+- **Decisión:**
+  - Estructura y semántica: `lang="es-CO"`, etiquetas en todos los campos, `fieldset`/`legend` para el plazo, y tablas con `caption` y encabezados.
+  - Errores: `aria-invalid` y `aria-describedby` hacia el error y la ayuda.
+  - Anuncios y foco: el foco pasa al primer error o al resumen, y los anuncios usan `role="status"`/`alert`.
+  - Lectura de cuentas: los números enmascarados se leen "terminada en 4821" (texto oculto, con los puntos marcados `aria-hidden`).
+  - Visual: foco visible de 3 px, controles de al menos 44 px de alto (supera el mínimo de 24 px de WCAG 2.2) y colores con contraste AA.
+  - 360 px: las tablas se desplazan horizontalmente dentro de una región que se puede enfocar con el teclado.
+  - Revisión automática: axe-core en las pruebas de componentes (etiquetas `wcag2a`/`wcag2aa`/`wcag21aa`/`wcag22aa`), en el formulario vacío, con errores, en la confirmación y en la pantalla con datos.
+- **Alternativas consideradas:** Lighthouse o Playwright con `@axe-core/playwright` sobre el navegador real (detecta contraste, pero suma navegadores y un servidor a la cadena de pruebas); axe-core en jsdom dentro de `ng test` (rápido y en el mismo comando, pero jsdom no calcula estilos).
+- **Consecuencias y trade-offs:** la regla de contraste no se puede evaluar en jsdom; los colores se eligieron con relaciones ≥ 4.5:1 y queda pendiente verificarlos con axe en el navegador real.
+- **Dónde se ve:** `testing/accesibilidad.ts`, `*.spec.ts`, `styles.scss`.
+
+### D-24 Datos sensibles en el cliente
+- **Tema:** seguridad
+- **Contexto:** "El número completo de la cuenta no llega al navegador ni a los registros, y nada del cliente se guarda en el almacenamiento del navegador."
+- **Decisión:** el cliente solo recibe números enmascarados; no usa `localStorage`, `sessionStorage` ni cookies; el `X-Cliente-Id` simulado lo agrega un interceptor solo a `/api/` y vive en memoria; el servidor responde con `Cache-Control: no-store`; no se escriben datos del cliente en `console`.
+- **Dónde se ve:** `sesion.interceptor.ts`, `SinCacheWebFilter`.
+
+### D-25 Proxy de desarrollo en vez de CORS
+- **Tema:** operación
+- **Decisión:** `proxy.conf.json` reenvía `/api` a `localhost:8080`, así el cliente y la API comparten origen y no hace falta abrir CORS en el servidor.
+- **Por qué:** en producción, la puerta de enlace sirve ambos bajo el mismo dominio; abrir CORS solo para desarrollo agrandaría la superficie sin necesidad.
+
 ### D-17 Lo que decidí no hacer en el backend
 - **Tema:** proceso
 - **Decisión:** no implementé idempotencia de la apertura (`Idempotency-Key`), caché de la consulta, OpenAPI ni la contenerización de la app.
@@ -161,3 +218,5 @@ Inicio: 2026-12-19 08:45 (-05:00) · Fin de la Parte 1: 2026-12-19 21:17 (-05:00
 - Fuente de tasas recargable (tabla o servicio de tesorería) con caché de corta duración.
 - Contrato OpenAPI generado y pruebas de contrato entre cliente y servidor.
 - Métricas (Micrometer) de latencia por endpoint y de códigos de negocio.
+- Revisión de accesibilidad en el navegador real (Playwright + `@axe-core/playwright`) para incluir el contraste, y pruebas en Firefox y Edge.
+- Medición del POST con datos aislados por usuario virtual.

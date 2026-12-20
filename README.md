@@ -1,10 +1,11 @@
 # Banco Ceiba — CDT digital (DS-FS-20261218-3uqw)
 
-Corte vertical para consultar y abrir CDT: API reactiva (Spring Boot 3 + WebFlux + R2DBC + PostgreSQL).
+Corte vertical para consultar y abrir CDT: API reactiva (Spring Boot 3 + WebFlux + R2DBC + PostgreSQL) y pantalla "Mis CDT" en Angular.
 
 | Carpeta | Contenido |
 |---|---|
 | `cdt-api/` | Servidor: `GET` y `POST /api/v1/cdts` |
+| `cdt-web/` | Cliente Angular: pantalla Mis CDT y formulario Abrir CDT |
 | `perf/` | Medición de rendimiento con k6 |
 | `DECISIONES.md` | Supuestos y decisiones con sus alternativas |
 
@@ -13,13 +14,22 @@ Corte vertical para consultar y abrir CDT: API reactiva (Spring Boot 3 + WebFlux
 - **JDK 21** con `JAVA_HOME` apuntando a él (`java -version` debe mostrar 21).
 - **Docker Desktop** en marcha. Lo usan la base de datos y las pruebas de integración (Testcontainers).
 - No hace falta instalar Maven: el proyecto trae `mvnw`.
+- **Node.js 20.19+ o 22+** (probado con Node 24) para el cliente.
 
 ## Ejecutar
 
 ```bash
+# Terminal 1: API en http://localhost:8080
 cd cdt-api
 ./mvnw spring-boot:run
+
+# Terminal 2: cliente en http://localhost:4200
+cd cdt-web
+npm install
+npm start
 ```
+
+El cliente llama a `/api` y el servidor de desarrollo de Angular lo reenvía a `localhost:8080` (`cdt-web/proxy.conf.json`), así que no hace falta CORS. La sesión es simulada: el cliente envía `X-Cliente-Id: c-48d2a1`, como lo haría la puerta de enlace.
 
 Al arrancar, la app levanta PostgreSQL 16 con `compose.yaml` y Flyway crea el esquema y carga los datos de ejemplo. La API queda en `http://localhost:8080`.
 
@@ -32,11 +42,18 @@ docker compose down -v     # bajar y borrar los datos (vuelve a los datos inicia
 
 ## Probar
 
-Un solo comando ejecuta todas las pruebas: dominio, casos de uso e integración HTTP contra un PostgreSQL real.
+Servidor: un solo comando ejecuta todas las pruebas (dominio, casos de uso e integración HTTP contra un PostgreSQL real).
 
 ```bash
 cd cdt-api
 ./mvnw test
+```
+
+Cliente: pruebas de componentes, de la liquidación y la **revisión automática de accesibilidad con axe-core** (reglas WCAG 2.x A/AA) sobre la pantalla y el formulario.
+
+```bash
+cd cdt-web
+npx ng test --watch=false
 ```
 
 ## Medir rendimiento
