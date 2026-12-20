@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: 'postgres:16-alpine'
+    container_name: cdt-postgres
+    environment:
+      POSTGRES_DB: cdt
+      POSTGRES_USER: cdt
+      POSTGRES_PASSWORD: cdt-local
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - '5433:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cdt -d cdt']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - cdt-data:/var/lib/postgresql/data
+
+volumes:
+  cdt-data:

@@ -1,0 +1,112 @@
+spring:
+  application:
+    name: cdt-api
+
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5433/cdt
+    username: cdt
+    password: cdt-local
+    pool:
+      initial-size: 10
+      max-size: 30
+      max-idle-time: 30m
+      validation-query: SELECT 1
+
+  flyway:
+    url: jdbc:postgresql://localhost:5433/cdt
+    user: cdt
+    password: cdt-local
+    locations: classpath:db/migration
+
+  docker:
+    compose:
+      file: compose.yaml
+      lifecycle-management: start-only
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+    time-zone: UTC
+
+server:
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    co.bancoceiba.cdt_api: INFO
+
+tesoreria:
+  zona-horaria: America/Bogota
+  publicada-en: 2027-03-01T08:30:00-05:00
+  monto-minimo: 1000000
+  porcentaje-retencion: 7
+  plazos:
+    - dias: 90
+      tasa-ea: 9.10
+    - dias: 180
+      tasa-ea: 9.60
+    - dias: 360
+      tasa-ea: 10.20
+  festivos:
+    # 2026 (desde noviembre)
+    - 2026-11-02
+    - 2026-11-16
+    - 2026-12-08
+    - 2026-12-25
+    # 2027
+    - 2027-01-01
+    - 2027-01-11
+    - 2027-03-22
+    - 2027-03-25
+    - 2027-03-26
+    - 2027-05-01
+    - 2027-05-10
+    - 2027-05-31
+    - 2027-06-07
+    - 2027-07-05
+    - 2027-07-20
+    - 2027-08-07
+    - 2027-08-16
+    - 2027-10-18
+    - 2027-11-01
+    - 2027-11-15
+    - 2027-12-08
+    - 2027-12-25
+    # 2028
+    - 2028-01-01
+    - 2028-01-10
+    - 2028-03-20
+    - 2028-04-13
+    - 2028-04-14
+    - 2028-05-01
+    - 2028-05-29
+    - 2028-06-19
+    - 2028-06-26
+    - 2028-07-03
+    - 2028-07-20
+    - 2028-08-07
+    - 2028-08-21
+    - 2028-10-16
+    - 2028-11-06
+    - 2028-11-13
+    - 2028-12-08
+    - 2028-12-25
