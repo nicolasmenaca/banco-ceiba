@@ -67,6 +67,11 @@ public final class CalculadoraLiquidacion {
         return Math.round(monto * factor);
     }
 
+    /** Se publica en la oferta para que el cliente previsualice la misma liquidación, peso a peso. */
+    public BigDecimal porcentajeRetencion() {
+        return porcentajeRetencion;
+    }
+
     /** Retención sobre los intereses YA redondeados, en aritmética decimal exacta. */
     long calcularRetencion(long intereses) {
         return BigDecimal.valueOf(intereses)

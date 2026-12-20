@@ -74,6 +74,7 @@ public class ConsultarCdtsService implements ConsultarCdtsUseCase {
                         calculadora.vencimiento(hoy, p.dias()),
                         calculadora.diasReales(hoy, p.dias())))
                 .toList();
-        return new OfertaDelDia(oferta.montoMinimo(), oferta.publicadaEn(), plazos);
+        return new OfertaDelDia(oferta.montoMinimo(), calculadora.porcentajeRetencion(),
+                oferta.publicadaEn(), plazos);
     }
 }

@@ -28,9 +28,10 @@ public record ConsultaResponse(List<CuentaDto> cuentas, OfertaDto oferta, List<C
         }
     }
 
-    public record OfertaDto(long montoMinimo, Instant publicadaEn, List<PlazoDto> plazos) {
+    public record OfertaDto(long montoMinimo, BigDecimal porcentajeRetencion, Instant publicadaEn,
+                            List<PlazoDto> plazos) {
         static OfertaDto desde(OfertaDelDia o) {
-            return new OfertaDto(o.montoMinimo(), o.publicadaEn(), o.plazos().stream()
+            return new OfertaDto(o.montoMinimo(), o.porcentajeRetencion(), o.publicadaEn(), o.plazos().stream()
                     .map(p -> new PlazoDto(p.dias(), p.tasaEA(), p.fechaVencimiento(), p.diasReales()))
                     .toList());
         }

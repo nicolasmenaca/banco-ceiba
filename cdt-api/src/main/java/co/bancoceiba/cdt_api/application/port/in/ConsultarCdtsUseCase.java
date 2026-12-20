@@ -21,7 +21,8 @@ public interface ConsultarCdtsUseCase {
     record CdtConCuenta(Cdt cdt, String cuentaEnmascarada) {
     }
 
-    record OfertaDelDia(long montoMinimo, Instant publicadaEn, List<PlazoConVencimiento> plazos) {
+    record OfertaDelDia(long montoMinimo, BigDecimal porcentajeRetencion, Instant publicadaEn,
+                        List<PlazoConVencimiento> plazos) {
     }
 
     record PlazoConVencimiento(int dias, BigDecimal tasaEA, LocalDate fechaVencimiento, int diasReales) {

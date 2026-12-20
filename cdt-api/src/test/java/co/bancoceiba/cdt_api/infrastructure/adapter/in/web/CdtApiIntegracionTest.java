@@ -84,6 +84,7 @@ class CdtApiIntegracionTest {
                     .jsonPath("$.cuentas[?(@.id=='" + AHORROS + "')].saldoDisponible").isEqualTo(18_500_000)
                     .jsonPath("$.cuentas[?(@.id=='" + EMBARGADA + "')]").isEmpty()
                     .jsonPath("$.oferta.montoMinimo").isEqualTo(1_000_000)
+                    .jsonPath("$.oferta.porcentajeRetencion").isEqualTo(7)
                     .jsonPath("$.oferta.publicadaEn").isEqualTo("2027-03-01T13:30:00Z")
                     .jsonPath("$.oferta.plazos[0].dias").isEqualTo(90)
                     .jsonPath("$.oferta.plazos[0].tasaEA").isEqualTo(9.10)
