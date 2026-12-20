@@ -1,7 +1,7 @@
 # Registro de decisiones — DS-FS-20261218-3uqw
-Inicio: 2026-12-19 08:45 (-05:00) · Fin de la Parte 1: 2026-12-19 21:17 (-05:00) · Fin: _pendiente_
+Inicio: 2026-12-19 08:45 (-05:00) · Fin de la Parte 1: 2026-12-19 21:17 (-05:00) · Fin: 2026-12-19 21:55 (-05:00)
 
-> La hora de fin de la Parte 1 es la del último commit del backend (`406d6f8`). Esa hora corresponde a la reescritura del autor de los commits (`--reset-author`), así que es una cota superior: el código estaba terminado antes. El tiempo total supera los 120 minutos sugeridos; buena parte se fue en preparar el entorno (JDK 21, `JAVA_HOME`, Docker, conflicto con un PostgreSQL local en el puerto 5432).
+> La hora de fin es la del último commit de la Parte 3 (`90b7d71`, GUIA-EXTENSION.md). La hora de fin de la Parte 1 es la del último commit del backend (`406d6f8`). Esa hora corresponde a la reescritura del autor de los commits (`--reset-author`), así que es una cota superior: el código estaba terminado antes. El tiempo total supera los 120 minutos sugeridos; buena parte se fue en preparar el entorno (JDK 21, `JAVA_HOME`, Docker, conflicto con un PostgreSQL local en el puerto 5432).
 
 ## Supuestos
 | # | Supuesto | Por qué lo asumí | Qué cambiaría si es falso |

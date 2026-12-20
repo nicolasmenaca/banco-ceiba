@@ -8,6 +8,9 @@ Corte vertical para consultar y abrir CDT: API reactiva (Spring Boot 3 + WebFlux
 | `cdt-web/` | Cliente Angular: pantalla Mis CDT y formulario Abrir CDT |
 | `perf/` | Medición de rendimiento con k6 |
 | `DECISIONES.md` | Supuestos y decisiones con sus alternativas |
+| `INCIDENTE.md` | Análisis del incidente de vencimientos de la versión 1 |
+| `RIESGOS.md` | Riesgos técnicos del corte, con mitigación y verificación |
+| `GUIA-EXTENSION.md` | Cómo agregar la instrucción al vencimiento (abonar o renovar) |
 
 ## Requisitos
 
