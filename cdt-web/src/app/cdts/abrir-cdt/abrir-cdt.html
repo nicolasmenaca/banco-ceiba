@@ -1,0 +1,99 @@
+<section class="tarjeta" aria-labelledby="titulo-abrir">
+  <h2 id="titulo-abrir">Abrir CDT</h2>
+
+  @if (errorGeneral(); as mensaje) {
+    <p class="alerta alerta--error" role="alert">{{ mensaje }}</p>
+  }
+
+  @if (paso() === 'editar') {
+    <form [formGroup]="form" (ngSubmit)="revisar()" novalidate>
+      <div class="campo">
+        <label for="cuentaId">Cuenta de origen</label>
+        <select id="cuentaId" formControlName="cuentaId"
+                [attr.aria-invalid]="invalido('cuentaId')"
+                [attr.aria-describedby]="invalido('cuentaId') ? 'cuentaId-error' : null">
+          <option value="">Elige una cuenta</option>
+          @for (c of cuentas(); track c.id) {
+            <option [value]="c.id">{{ nombreTipo(c.tipo) }} {{ c.numero }} · saldo {{ c.saldoDisponible | pesos }}</option>
+          }
+        </select>
+        @if (mensajeError('cuentaId'); as m) {
+          <p id="cuentaId-error" class="error">{{ m }}</p>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="monto">Monto a invertir (pesos)</label>
+        <p id="monto-ayuda" class="ayuda">
+          Mínimo {{ oferta().montoMinimo | pesos }}. Escribe solo números, sin puntos.
+        </p>
+        <input id="monto" type="text" inputmode="numeric" autocomplete="off" formControlName="monto"
+               [attr.aria-invalid]="invalido('monto')"
+               [attr.aria-describedby]="invalido('monto') ? 'monto-ayuda monto-error' : 'monto-ayuda'" />
+        @if (mensajeError('monto'); as m) {
+          <p id="monto-error" class="error">{{ m }}</p>
+        }
+      </div>
+
+      <fieldset class="campo">
+        <legend>Plazo</legend>
+        @for (p of oferta().plazos; track p.dias) {
+          <div class="opcion">
+            <input type="radio" [id]="'plazo-' + p.dias" formControlName="plazoDias" [value]="p.dias"
+                   [attr.aria-invalid]="invalido('plazoDias')"
+                   [attr.aria-describedby]="invalido('plazoDias') ? 'plazoDias-error' : null" />
+            <label [for]="'plazo-' + p.dias">
+              <strong>{{ p.dias }} días</strong> · {{ p.tasaEA | tasa }} · vence el {{ p.fechaVencimiento | fechaCo }}
+            </label>
+          </div>
+        }
+        @if (mensajeError('plazoDias'); as m) {
+          <p id="plazoDias-error" class="error">{{ m }}</p>
+        }
+      </fieldset>
+
+      <button type="submit" class="boton boton--primario">Revisar condiciones</button>
+    </form>
+  } @else {
+    @if (resumen(); as r) {
+      <div class="resumen">
+        <h3 id="titulo-resumen" tabindex="-1">Revisa y confirma tu CDT</h3>
+
+        @if (avisoTasa(); as aviso) {
+          <p class="alerta alerta--aviso" role="alert">{{ aviso }}</p>
+        }
+
+        <dl class="resumen__datos">
+          <dt>Cuenta</dt>
+          <dd>{{ nombreTipo(r.cuenta.tipo) }} {{ r.cuenta.numero }}</dd>
+          <dt>Monto</dt>
+          <dd>{{ r.monto | pesos }}</dd>
+          <dt>Plazo</dt>
+          <dd>{{ r.plazoDias }} días ({{ r.diasReales }} días reales)</dd>
+          <dt>Tasa</dt>
+          <dd>{{ r.tasaEA | tasa }}</dd>
+          <dt>Vencimiento</dt>
+          <dd>{{ r.fechaVencimiento | fechaCo }}</dd>
+          <dt>Intereses</dt>
+          <dd>{{ r.intereses | pesos }}</dd>
+          <dt>Retención en la fuente ({{ oferta().porcentajeRetencion }} %)</dt>
+          <dd>{{ r.retencion | pesos }}</dd>
+          <dt>Neto al vencimiento</dt>
+          <dd class="resumen__neto">{{ r.neto | pesos }}</dd>
+        </dl>
+
+        <p class="ayuda">Al confirmar, debitamos {{ r.monto | pesos }} de tu cuenta.</p>
+
+        <div class="acciones">
+          <button type="button" class="boton boton--primario" (click)="confirmar()" [disabled]="paso() === 'enviando'">
+            {{ paso() === 'enviando' ? 'Abriendo CDT…' : 'Confirmar y abrir CDT' }}
+          </button>
+          <button type="button" class="boton boton--secundario" (click)="modificar()" [disabled]="paso() === 'enviando'">
+            Modificar
+          </button>
+        </div>
+        <p class="visualmente-oculto" role="status">{{ paso() === 'enviando' ? 'Abriendo tu CDT, espera un momento.' : '' }}</p>
+      </div>
+    }
+  }
+</section>

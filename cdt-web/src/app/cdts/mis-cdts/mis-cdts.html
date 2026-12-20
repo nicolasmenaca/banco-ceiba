@@ -1,0 +1,91 @@
+<h1>Mis CDT</h1>
+
+<div role="status" class="anuncios">
+  @if (exito(); as mensaje) {
+    <p class="alerta alerta--exito">{{ mensaje }}</p>
+  }
+  @if (cargando()) {
+    <p class="ayuda">{{ datos() ? 'Actualizando tus datos…' : 'Cargando tus CDT…' }}</p>
+  }
+</div>
+
+@if (error(); as mensaje) {
+  <div class="alerta alerta--error" role="alert">
+    <p>{{ mensaje }}</p>
+    <button type="button" class="boton boton--secundario" (click)="cargar()">Reintentar</button>
+  </div>
+}
+
+@if (datos(); as d) {
+  <section class="tarjeta" aria-labelledby="titulo-cdts" [attr.aria-busy]="cargando()">
+    <h2 id="titulo-cdts">Tus CDT</h2>
+    @if (d.cdts.length === 0) {
+      <p>Aún no tienes CDT.</p>
+    } @else {
+      <div class="tabla-scroll" role="region" aria-labelledby="titulo-cdts" tabindex="0">
+        <table>
+          <caption class="visualmente-oculto">Tus CDT con cuenta, monto, tasa, vencimiento y neto al vencimiento</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cuenta</th>
+              <th scope="col" class="num">Monto</th>
+              <th scope="col" class="num">Tasa</th>
+              <th scope="col">Vencimiento</th>
+              <th scope="col" class="num">Neto al vencimiento</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of d.cdts; track c.id) {
+              <tr>
+                <td>
+                  <span aria-hidden="true">{{ c.cuenta }}</span>
+                  <span class="visualmente-oculto">Cuenta terminada en {{ ultimos(c.cuenta) }}</span>
+                </td>
+                <td class="num">{{ c.monto | pesos }}</td>
+                <td class="num">{{ c.tasaEA | tasa }}</td>
+                <td>{{ c.vencimiento | fechaCo }}</td>
+                <td class="num">{{ c.netoAlVencimiento | pesos }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="tarjeta" aria-labelledby="titulo-cuentas" [attr.aria-busy]="cargando()">
+    <h2 id="titulo-cuentas">Tus cuentas</h2>
+    @if (d.cuentas.length === 0) {
+      <p>No tienes cuentas habilitadas para abrir un CDT.</p>
+    } @else {
+      <div class="tabla-scroll" role="region" aria-labelledby="titulo-cuentas" tabindex="0">
+        <table>
+          <caption class="visualmente-oculto">Cuentas que pueden fondear un CDT y su saldo disponible</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cuenta</th>
+              <th scope="col" class="num">Saldo disponible</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of d.cuentas; track c.id) {
+              <tr>
+                <td>
+                  {{ nombreTipo(c.tipo) }}
+                  <span aria-hidden="true">{{ c.numero }}</span>
+                  <span class="visualmente-oculto">terminada en {{ ultimos(c.numero) }}</span>
+                </td>
+                <td class="num">{{ c.saldoDisponible | pesos }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  @if (d.cuentas.length > 0) {
+    <app-abrir-cdt [cuentas]="d.cuentas" [oferta]="d.oferta" (abierto)="alAbrir($event)"
+                   (datosDesactualizados)="cargar()" />
+  }
+}
